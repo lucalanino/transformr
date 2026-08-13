@@ -126,8 +126,8 @@ A large dot means "central to this model relative to its own top feature".
 
 ```
 scripts/          numbered analysis pipeline, run in ascending order
-data/             raw registry files + derived tsvs
-models/           saved model fits
+data/             raw registry files + derived tsvs (gitignored)
+models/           saved model fits (gitignored)
 figures/          generated plots
 shiny_app/        a prototype single-patient web calculator
 ```
@@ -152,9 +152,7 @@ Or run scripts individually, starting from `00_setup.R`.
 
 `shiny_app/` contains a simple interactive calculator built on the three model fits. 
 
-```r
-shiny::runApp("shiny_app")
-```
+See `shiny_app/README.md` for details.
 
 A web-hosted version is accessible [here.](https://lucalanino-transformr.share.connect.posit.cloud/)
 
