@@ -1,0 +1,12 @@
+.DS_Store
+
+data/
+models/
+shiny_app/models/
+
+.posit/
+shiny_app/.posit/
+
+*.md
+!README.md
+!**/README.md
