@@ -4,7 +4,6 @@
 > **not** a validated or approved medical device, has **not** undergone
 > clinical or regulatory review, and must **not** be used to inform real
 > patient care or any clinical decision-making.
-A BST 209 project aimed at estimating the probability of 2-year AML transformation in MDS.
 
 ## The problem
 
