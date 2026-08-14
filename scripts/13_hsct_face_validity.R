@@ -1,4 +1,4 @@
-# Face-validity check for the 95 early transplant
+# Face-validity check for the early-transplant patients held out of training
 
 library(tidymodels)
 

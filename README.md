@@ -39,16 +39,18 @@ IPSS-R/IPSS-M score.
   set (53 events)**.
 
 Predictors: demographics, labs, WHO-2016 subtype, cytogenetics, 
-copy-number abnormalities, mutation status for genes present in at least
-2% of the cohort, and mutation-burden summaries.
-Overall, 66 predictors are selected and encoded.
+copy-number abnormalities, mutation status for genes mutated in at least
+30 of the 1,144 analyzable patients (~2.6%, with `FLT3_ITD` and `MLL_PTD`
+kept regardless of frequency), and mutation-burden summaries.
+Overall, 55 columns become 66 predictors once factors are dummy-encoded.
 Missing labs are median-imputed.
 
 ## Modeling strategy
 
 Three candidate models with a shared 80/20 train/test split, stratified on outcome:
 
-- **LASSO logistic regression** — penalty tuned by 5-fold CV.
+- **LASSO logistic regression** — penalty tuned by 5-fold CV, taking the
+  largest penalty within one standard error of the best AUC.
 - **Random forest** (500 trees) — `mtry`/`min_n` tuned by 5-fold CV.
 - **XGBoost** — `trees`/`tree_depth`/`learn_rate`/`min_n` tuned via a
   Latin hypercube search.
@@ -69,17 +71,11 @@ Baselines are IPSS-R and IPSS-M evaluated at their clinical cutoffs
 
 ## Results
 
-| Model | AUC | Sensitivity | Specificity | Brier score |
-|---|---|---|---|---|
-| LASSO | 0.92 (0.88–0.95) | 0.96 (0.90–1.00) | 0.62 (0.54–0.69) | 0.111 (0.089–0.135) |
-| Random forest | 0.94 (0.90–0.97) | 0.96 (0.90–1.00) | 0.72 (0.65–0.79) | 0.103 (0.079–0.128) |
-| XGBoost | 0.92 (0.88–0.95) | 0.98 (0.94–1.00) | 0.67 (0.60–0.74) | 0.103 (0.080–0.127) |
-| IPSS-R (≥ 3.5) | 0.87 (0.81–0.92) | 0.89 (0.80–0.96) | 0.74 (0.66–0.80) | 0.123 (0.096–0.151)* |
-| IPSS-M (Moderate-High+) | 0.91 (0.86–0.95) | 0.85 (0.75–0.95) | 0.77 (0.70–0.84) | 0.104 (0.077–0.132)* |
+![Test-set AUC, sensitivity, specificity, and Brier score with 95% bootstrap CIs for LASSO, random forest, XGBoost, IPSS-R, and IPSS-M](figures/comparison_table.png)
 
-\* IPSS-R/IPSS-M's Brier score is computed on a recalibrated probability
-taken from a 1-predictor logistic fit of outcome on the raw score applied 
-to the test split.
+This table is `figures/comparison_table.png`, written by
+`scripts/12_comparison_table.R` on every run, so it can't drift from the
+numbers the pipeline actually produces.
 
 ![Test-set ROC curves for all five candidates, with each model's actual operating point marked](figures/roc_comparison.png)
 
@@ -92,7 +88,7 @@ LASSO/random forest/XGBoost's own predicted probabilities on their full
 outcome.
 Random forest's curve is a good illustration of the effect of extremes.
 
-**Face-validity check.** The 95 early-transplant patients held out of
+**Face-validity check.** The 89 early-transplant patients held out of
 training were scored by all five candidates. 
 
 ![Predicted risk distribution: early-transplant patients vs. ordinary no-transformation patients](figures/hsct_face_validity.png)
@@ -142,9 +138,16 @@ git clone https://github.com/lucalanino/transformr.git
 for (f in sort(list.files("scripts", full.names = TRUE))) source(f)
 ```
 
-`00_setup.R` runs first, fetching the four raw data files into
-`data/raw/` and creating the `data/`, `figures/`, and `models/` output
-directories, then each numbered script runs in order.
+`00_setup.R` runs first: it checks that the required packages are
+installed (stopping with an `install.packages()` line if any are
+missing), fetches the four raw data files into `data/raw/`, checks their
+sha256 against the copies this pipeline was validated on, and creates
+the `data/`, `figures/`, and `models/` output directories. Then each
+numbered script runs in order.
+
+`12_comparison_table.R` renders the results table to PNG through
+`gt`/`webshot2`, which needs a Chrome or Chromium install
+(`webshot2::find_chrome()` to check).
 
 Or run scripts individually, starting from `00_setup.R`.
 
