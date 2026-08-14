@@ -15,6 +15,7 @@ required_packages <- c(
   "shiny",
   "tidymodels",
   "tidyverse",
+  "webshot2",
   "xgboost"
 )
 missing_packages <- required_packages[

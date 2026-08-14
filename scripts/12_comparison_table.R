@@ -83,6 +83,8 @@ model_labels <- c(
   "IPSS-M (Moderate-High+)"
 )
 
+recal_labels <- model_labels[model_order %in% c("IPSS-R", "IPSS-M")]
+
 display_table <- full_table |>
   left_join(ci_bounds, by = "model") |>
   mutate(
@@ -120,12 +122,44 @@ comparison_gt <- display_table |>
     locations = cells_column_labels(columns = c(sens, spec))
   ) |>
   tab_footnote(
-    footnote = "IPSS-R/IPSS-M scores aren't on a 0-1 probability scale, so Brier score here uses a logistic recalibration of the raw score (fit on training, applied to test) instead -- a secondary fit for comparison purposes, not the published models' own calibration.",
+    footnote = "Mean squared error of predicted probability vs. outcome; lower is better (0 = perfect, 0.25 = uninformative coin flip at p = 0.5).",
     locations = cells_column_labels(columns = brier)
   ) |>
   tab_footnote(
-    footnote = "Mean squared error of predicted probability vs. outcome, lower is better (0 = perfect, 0.25 = uninformative coin flip at p=0.5).",
-    locations = cells_column_labels(columns = brier)
+    footnote = "IPSS-R/IPSS-M scores aren't on a 0–1 probability scale, so these values use a logistic recalibration of the raw score.",
+    locations = cells_body(columns = brier, rows = model %in% recal_labels)
   )
 
 comparison_gt
+
+# Export ----
+
+comparison_gt_export <- comparison_gt |>
+  opt_table_font(font = "Arial", weight = "normal") |>
+  tab_options(
+    table.font.weight = "normal",
+    heading.title.font.weight = "normal",
+    heading.subtitle.font.weight = "normal",
+    column_labels.font.weight = "normal",
+    row_group.font.weight = "normal",
+    stub.font.weight = "normal",
+    stub_row_group.font.weight = "normal"
+  )
+
+png_width_px <- function(path) {
+  con <- file(path, "rb")
+  on.exit(close(con))
+  readBin(con, "raw", n = 16)
+  readBin(con, "integer", n = 1, size = 4, endian = "big")
+}
+
+probe_png <- tempfile(fileext = ".png")
+gtsave(comparison_gt_export, probe_png, vwidth = 2000, zoom = 1, expand = 0)
+
+gtsave(
+  comparison_gt_export,
+  here::here("figures", "comparison_table.png"),
+  vwidth = 2000,
+  zoom = (8 * 300) / png_width_px(probe_png),
+  expand = 0
+)
